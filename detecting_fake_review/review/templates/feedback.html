@@ -1,0 +1,123 @@
+{% load static %}
+
+{% block body %}
+
+{% include 'user_navigation.html' %}
+
+
+<marquee behavior="alternate" style="font-family: 'Monotype Corsiva'; font-size:25px; color:darkcyan; background-color:black; font-weight:bold; margin-top:1%">
+        Movie Review Survey
+</marquee>
+<hr>
+
+<form class="container mt-5" method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label><b>Your Name:</b></label>
+        <input type="text" class="form-control" value="{{request.user.first_name}} {{request.user.last_name}}" name="fname" required>
+    </div>
+
+    <div class="form-group">
+        <label><b>Email Address:</b></label>
+        <input type="email" class="form-control" name="femail" value="{{request.user.username}}" readonly>
+    </div>
+
+    <div class="form-group">
+        <label><b>How trustworthy did the review feel?</b></label>
+        <select class="form-control" name="trust_rating" required>
+            <option value="">Choose rating</option>
+            <option value="1">1 - Not trustworthy</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5 - Very trustworthy</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label><b>Did the review help you decide to watch the movie?</b></label>
+        <select class="form-control" name="review_helped" required>
+            <option value="">Choose one</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label><b>What made the review helpful or not helpful?</b></label>
+        <textarea class="form-control" name="helpful_reason" rows="4" placeholder="Write your honest feedback here" required></textarea>
+    </div>
+
+    <div class="form-group">
+        <label><b>How likely are you to trust reviews on this app?</b></label>
+        <select class="form-control" name="trust_likelihood" required>
+            <option value="">Choose rating</option>
+            <option value="1">1 - Not likely</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5 - Very likely</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label><b>Any other comments?</b></label>
+        <textarea class="form-control" name="fcomment" rows="3" placeholder="Optional additional comments"></textarea>
+    </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top:1.5%; color:darkcyan; background-color:black; height:50px; font-size:18px;">Submit Survey</button>
+</form>
+
+<!-- Share controls -->
+<div class="container mt-3 mb-5">
+    <div class="card p-3 bg-transparent border-0">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
+            <div class="mb-2 mb-md-0">
+                <strong>Share this short survey:</strong>
+                <div class="text-muted">Send the link to WhatsApp groups to collect responses.</div>
+            </div>
+            <div>
+                <button id="copyLinkBtn" class="btn btn-outline-light btn-sm mr-2">Copy Link</button>
+                <button id="whatsappShareBtn" class="btn btn-success btn-sm">Share on WhatsApp</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getSurveyMessage() {
+        const url = window.location.href;
+        const message = `Hi! Please help my project by filling a short movie review survey: ${url} \n\nIt takes 1-2 minutes — your honest feedback helps improve review quality.`;
+        return encodeURIComponent(message);
+    }
+
+    document.getElementById('copyLinkBtn').addEventListener('click', function() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(function() {
+            alert('Survey link copied to clipboard. Paste it in WhatsApp or any chat.');
+        }, function() {
+            alert('Could not copy link. Please copy manually: ' + url);
+        });
+    });
+
+    document.getElementById('whatsappShareBtn').addEventListener('click', function() {
+        const base = 'https://api.whatsapp.com/send?text=';
+        const msg = getSurveyMessage();
+        const shareUrl = base + msg;
+        window.open(shareUrl, '_blank');
+    });
+</script>
+{% if error == "no" %}
+<script>
+    alert("Survey submitted successfully. Thank you!")
+    window.location = ('{% url 'feedback' %}')
+</script>
+{% endif %}
+
+{% if error == "yes" %}
+<script>
+    alert("Something went wrong, try again.")
+</script>
+{% endif %}
+
+{% endblock %}

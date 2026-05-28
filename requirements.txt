@@ -1,0 +1,17 @@
+Django==3.1.6
+gunicorn
+uvicorn
+fastapi
+pydantic
+whitenoise
+dj-database-url
+psycopg2-binary
+requests
+# Optional ML/NLP dependencies used by this project; include if you intend to use transformer features on Render
+transformers
+sentence-transformers
+torch
+django-crontab
+celery
+
+# Pin versions for stability in production if desired

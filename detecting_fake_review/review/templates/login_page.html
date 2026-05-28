@@ -1,0 +1,47 @@
+{% load static %}
+
+{% block body %}
+
+{% include 'navigation.html' %}
+
+<div class="auth-wrapper">
+    <section class="auth-card">
+        <h2 class="text-center">Login to Your Account</h2>
+        <p class="text-center text-muted mb-4">Enter your username and password to access the dashboard.</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label><strong>Username</strong></label>
+                <input type="text" class="form-control" name="uname" placeholder="Enter Username" required>
+            </div>
+            <div class="form-group">
+                <label><strong>Password</strong></label>
+                <input type="password" class="form-control" name="pwd" placeholder="Enter Password" required>
+            </div>
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-theme btn-lg">Login</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+{% if error == "no" %}
+<script>
+    alert("Login Successfully")
+    window.location = ('{% url 'admin_home' %}')
+</script>
+{% endif %}
+
+{% if error == "not" %}
+<script>
+    window.location = ('{% url 'user_home' %}')
+</script>
+{% endif %}
+
+{% if error == "yes" %}
+<script>
+    alert("Invalid Login Details, Try Again.")
+    window.location = ('{% url 'login_page' %}')
+</script>
+{% endif %}
+{% endblock %}

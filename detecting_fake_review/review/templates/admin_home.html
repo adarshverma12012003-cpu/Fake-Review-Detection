@@ -1,0 +1,342 @@
+{% load static %}
+{% include 'admin_navigation.html' %}
+
+<style>
+    body {
+        background: linear-gradient(180deg, #090b13 0%, #111827 100%);
+        color: #f8fafc;
+    }
+
+    .container.py-5 {
+        background: transparent;
+    }
+
+    .dashboard-hero {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 24px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        color: #f8fafc;
+    }
+
+    .dashboard-hero h2 {
+        font-size: 2.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .dashboard-hero p {
+        color: rgba(248, 250, 252, 0.78);
+        max-width: 620px;
+        margin-bottom: 1.25rem;
+        line-height: 1.65;
+    }
+
+    .dashboard-hero .badge-pill {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #dbeafe;
+        margin-right: 0.55rem;
+        margin-bottom: 0.55rem;
+        padding: 0.7rem 1rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+    }
+
+    .dashboard-hero img {
+        max-width: 100%;
+        border-radius: 1.5rem;
+        box-shadow: 0 15px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    .stats-row .card {
+        border-radius: 1.3rem;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+
+    .stats-row .card-body {
+        min-height: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.55rem;
+    }
+
+    .stats-row .card-title {
+        font-size: 0.9rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #cbd5e1 !important;
+        margin-bottom: 0;
+    }
+
+    .stats-row h3 {
+        font-size: 2.3rem;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .card {
+        border-radius: 1.3rem;
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+
+    .card-header {
+        background: rgba(30, 41, 59, 0.95) !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.13) !important;
+        color: #f8fafc !important;
+        border-radius: 1.3rem 1.3rem 0 0 !important;
+    }
+
+    .card-header h5 {
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+    }
+
+    .card-body {
+        color: #e2e8f0 !important;
+    }
+
+    .chart-wrapper {
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 0;
+    }
+
+    #reviewChart {
+        width: 100% !important;
+        max-height: 300px !important;
+    }
+
+    .list-group-item {
+        background: rgba(15, 23, 42, 0.82) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #e2e8f0 !important;
+        border-radius: 0.85rem;
+        margin-bottom: 0.65rem;
+        padding: 1rem 1.1rem;
+    }
+
+    .list-group-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .dashboard-card {
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 1.3rem;
+        padding: 1.6rem;
+        min-height: 220px;
+    }
+
+    .dashboard-card h5 {
+        letter-spacing: 0.02em;
+        margin-bottom: 0.9rem;
+        color: #f8fafc;
+    }
+
+    .dashboard-card p {
+        color: rgba(248, 250, 252, 0.75);
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+    }
+
+    .dashboard-card .btn-theme {
+        min-width: 150px;
+        border-radius: 999px;
+        padding: 0.75rem 1.4rem;
+        box-shadow: 0 12px 28px rgba(79, 70, 229, 0.12);
+    }
+
+    .dashboard-card .btn-theme:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 14px 32px rgba(79, 70, 229, 0.16);
+    }
+
+    .text-muted {
+        color: rgba(248, 250, 252, 0.72) !important;
+    }
+
+    @media (max-width: 991px) {
+        .dashboard-hero {
+            padding: 1.6rem;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 2.25rem;
+        }
+
+        .dashboard-hero img {
+            margin-top: 1.5rem;
+        }
+
+        .stats-row .card-body {
+            min-height: 170px;
+        }
+
+        .card {
+            border-radius: 1.4rem;
+        }
+
+        .dashboard-card {
+            min-height: unset;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="dashboard-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h2>Admin Dashboard</h2>
+                <p class="text-muted">Manage movies, reviews, users, and feedback from one polished control panel.</p>
+                <div class="movie-meta mt-3">
+                    <span class="badge-pill">Quick access</span>
+                    <span class="badge-pill">Data-driven</span>
+                    <span class="badge-pill">Secure</span>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="/media/admin-bg.png" class="img-fluid rounded shadow-sm" alt="Admin dashboard illustration">
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row stats-row mt-4 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Reviews</h5>
+                    <h3 class="text-primary">{{ total_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Users</h5>
+                    <h3 class="text-info">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Fake Reviews</h5>
+                    <h3 class="text-danger">{{ fake_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Chart -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Review Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-wrapper">
+                        <canvas id="reviewChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for activity in recent_activities %}
+                        <li class="list-group-item">{{ activity.user.username }} - {{ activity.action }} at {{ activity.timestamp|date:"H:i" }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Movie Management</h5>
+                <p>View, edit, add, and delete movie entries with a single click.</p>
+                <a href="{% url 'view_movie_admin' %}" class="btn btn-theme">Manage Movies</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>User Management</h5>
+                <p>Review registered users, monitor signups, and maintain platform integrity.</p>
+                <a href="{% url 'view_user' %}" class="btn btn-theme">View Users</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Feedback Center</h5>
+                <p>See feedback from users and respond to important improvement requests.</p>
+                <a href="{% url 'view_feedback' %}" class="btn btn-theme">Review Feedback</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Analytics Dashboard</h5>
+                <p>View detailed analytics, user behavior, and spam detection insights.</p>
+                <a href="{% url 'analytics_dashboard' %}" class="btn btn-theme">View Analytics</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('reviewChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Real Reviews', 'Fake Reviews'],
+            datasets: [{
+                data: [{{ total_reviews|add:0 }} - {{ fake_reviews|add:0 }}, {{ fake_reviews|add:0 }}],
+                backgroundColor: ['#22c55e', '#ef4444'],
+                borderColor: 'rgba(255,255,255,0.08)',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#e2e8f0',
+                        padding: 16,
+                        boxWidth: 14,
+                        usePointStyle: true,
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#111827',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#e2e8f0',
+                    borderColor: 'rgba(148, 163, 184, 0.25)',
+                    borderWidth: 1,
+                }
+            }
+        }
+    });
+});
+</script>

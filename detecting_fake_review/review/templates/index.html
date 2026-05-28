@@ -1,0 +1,40 @@
+{% load static %}
+{% include 'navigation.html' %}
+
+<div class="hero-banner">
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-4 font-weight-bold">CineGuard makes every review count.</h1>
+                <p class="lead mt-4">Protect your platform from fake movie reviews and help users trust every recommendation.</p>
+                <div class="mt-4">
+                    <a href="{% url 'signup' %}" class="btn btn-theme btn-lg mr-3">Get Started</a>
+                    <a href="{% url 'login_page' %}" class="btn btn-outline-light btn-lg">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row feature-grid mt-5">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <h5>Trustworthy insights</h5>
+                    <p>Detect suspicious reviews with intelligent analysis that keeps every user decision reliable.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <h5>Beautiful analytics</h5>
+                    <p>Experience a polished dashboard with clear actions, colorful cards, and fast navigation.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card">
+                    <h5>Fast feedback loop</h5>
+                    <p>Review movies, submit feedback, and keep your community informed through a modern UI.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'footer.html' %}

@@ -1,0 +1,82 @@
+<html>
+<head>
+    {% load static %}
+    <title>CineGuard — Watch. Detect. Protect.</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+
+<header class="header-bar">
+    <div class="container">
+        <div class="row align-items-center py-3">
+            <div class="col-lg-2 col-md-3 text-center text-md-left mb-2 mb-md-0">
+                <div class="logo-frame d-inline-flex align-items-center justify-content-center">
+                    <img src="/media/logo.jpeg" class="img-fluid rounded shadow-sm header-logo" alt="Logo">
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-5 text-white">
+            </div>
+            <div class="col-lg-4 col-md-4 text-center text-md-right">
+                <div class="social-links">
+                    <a href="https://twitter.com/" target="_blank" title="Twitter"><i class="fa fa-twitter"></i></a>
+                    <a href="https://in.linkedin.com/" target="_blank" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                    <a href="https://www.instagram.com/" target="_blank" title="Instagram"><i class="fa fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/" target="_blank" title="Facebook"><i class="fa fa-facebook"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-glow sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'index' %}">
+            <i class="fa fa-shield"></i> CineGuard
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav ml-auto align-items-center">
+                <li class="nav-item">
+                    <a class="nav-link active-link" href="{% url 'index' %}"><i class="fa fa-home"></i> Home</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="aboutDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-info-circle"></i> About
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="aboutDropdown">
+                        <a class="dropdown-item" href="{% url 'about' %}#features"><i class="fa fa-star"></i> Features</a>
+                        <a class="dropdown-item" href="{% url 'about' %}#how-it-works"><i class="fa fa-cogs"></i> How It Works</a>
+                        <a class="dropdown-item" href="{% url 'about' %}#team"><i class="fa fa-users"></i> Team</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'contact' %}"><i class="fa fa-phone"></i> Contact</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link auth-link" href="{% url 'login_page' %}"><i class="fa fa-sign-in"></i> Login</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'signup' %}"><i class="fa fa-user-plus"></i> Sign Up</a>
+                </li>
+            </ul>
+            <div class="nav-cta d-none d-lg-flex">
+                <a href="{% url 'signup' %}" class="btn btn-theme btn-sm ml-2">Start Free <i class="fa fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

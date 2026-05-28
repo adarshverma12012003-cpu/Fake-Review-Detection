@@ -1,0 +1,306 @@
+{% include 'admin_navigation.html' %}
+
+<style>
+    .poster-analysis-hero {
+        background: linear-gradient(135deg, rgba(7, 45, 69, 0.95), rgba(10, 20, 44, 0.94));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 2rem;
+        padding: 2.2rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .poster-analysis-hero h1 {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: #edf2ff;
+        margin-bottom: 0.75rem;
+    }
+
+    .poster-analysis-hero p {
+        color: rgba(226, 232, 240, 0.82);
+        max-width: 760px;
+        line-height: 1.75;
+    }
+
+    .analysis-panel {
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 1.7rem;
+        padding: 1.5rem;
+    }
+
+    .analysis-panel .form-control,
+    .analysis-panel .form-control-file {
+        background: rgba(248, 250, 252, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #f8fafc;
+    }
+
+    .analysis-panel label {
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+
+    .analysis-panel .btn-primary {
+        background: #0f766e;
+        border-color: #0f766e;
+        box-shadow: 0 10px 25px rgba(15, 118, 110, 0.24);
+    }
+
+    .analysis-panel .btn-primary:hover {
+        background: #115e59;
+        border-color: #115e59;
+    }
+
+    .metric-chip {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #e2e8f0;
+        border-radius: 999px;
+        padding: 0.5rem 0.85rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .poster-card {
+        border-radius: 1.75rem;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .poster-preview {
+        min-height: 320px;
+        background: rgba(15, 23, 42, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .poster-preview img {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 1.2rem;
+    }
+
+    .summary-label {
+        text-transform: uppercase;
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        color: rgba(148, 163, 184, 0.9);
+        margin-bottom: 0.75rem;
+    }
+
+    .status-pill {
+        display: inline-block;
+        background: rgba(34, 197, 94, 0.12);
+        color: #d1fae5;
+        border: 1px solid rgba(34, 197, 94, 0.24);
+        border-radius: 999px;
+        padding: 0.45rem 0.8rem;
+        font-size: 0.85rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .result-card .card-header,
+    .analysis-grid .card-header {
+        background: rgba(30, 41, 59, 0.95) !important;
+    }
+
+    .result-card .list-group-item,
+    .analysis-panel .alert,
+    .analysis-grid .table {
+        background: rgba(15, 23, 42, 0.82) !important;
+        color: #e2e8f0;
+    }
+
+    .result-card .list-group-item:hover {
+        background: rgba(15, 23, 42, 0.96) !important;
+    }
+
+    .paper-card {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="poster-analysis-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1>Multimodal Poster Analysis</h1>
+                <p>Upload a movie poster or paste an image URL to uncover OCR text, detect visual anomalies, compare against known artwork, and surface remote reverse-image search links.</p>
+                <div class="metric-chip">Visual integrity</div>
+                <div class="metric-chip">OCR extraction</div>
+                <div class="metric-chip">Reverse image matching</div>
+            </div>
+            <div class="col-lg-4 text-lg-right mt-4 mt-lg-0">
+                <span class="status-pill">Admin analytics</span>
+                <p class="text-muted mb-0">This workflow is optimized for movie poster verification and poster provenance review.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="analysis-panel">
+        <form method="POST" enctype="multipart/form-data" class="mb-4">
+            {% csrf_token %}
+            <div class="row gy-3">
+                <div class="col-md-6">
+                    <label for="image">Upload Poster Image</label>
+                    <div class="custom-file">
+                        <input type="file" class="form-control-file" id="image" name="image" accept="image/*">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="image_url">Or use poster URL</label>
+                    <input type="url" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/poster.jpg" value="{{ source_url }}">
+                    <small class="text-muted">Use a direct image URL ending in .jpg, .png, or .webp. Search result pages and preview pages are not supported.</small>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5">Analyze Poster</button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        {% if analysis %}
+            <div class="row analysis-grid gx-4 gy-4">
+                <div class="col-lg-5">
+                    <div class="card poster-card mb-4">
+                        <div class="card-header">
+                            <h5>Poster Preview</h5>
+                        </div>
+                        <div class="card-body poster-preview">
+                            {% if preview_data_url %}
+                                <img src="{{ preview_data_url }}" alt="Poster preview">
+                            {% else %}
+                                <p class="text-muted">No poster preview available.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card paper-card mb-4">
+                        <div class="card-header">
+                            <h5>OCR Extracted Text</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis.ocr_available %}
+                                <pre class="small text-break" style="white-space: pre-wrap; word-wrap: break-word;">{{ analysis.ocr_text }}</pre>
+                            {% else %}
+                                <p class="text-warning mb-0">{{ analysis.ocr_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="card paper-card mb-4">
+                        <div class="card-header">
+                            <h5>Visual Anomaly Report</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <span class="summary-label">Poster health</span>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="metric-chip">Aspect ratio: {{ analysis.visual_metrics.aspect_ratio }}</span>
+                                    <span class="metric-chip">Sharpness: {{ analysis.visual_metrics.sharpness }}</span>
+                                    <span class="metric-chip">Colorfulness: {{ analysis.visual_metrics.colorfulness }}</span>
+                                </div>
+                            </div>
+                            <p><strong>Dominant color:</strong> <span class="badge badge-pill" style="background: {{ analysis.visual_metrics.dominant_color }}; min-width: 40px;">&nbsp;</span> {{ analysis.visual_metrics.dominant_color }}</p>
+                            <p><strong>Anomaly score:</strong> {{ analysis.visual_metrics.anomaly_score }}%</p>
+                            <p><strong>Reverse image note:</strong> {{ analysis.visual_metrics.reverse_image_note }}</p>
+                            <div class="mt-3">
+                                <h6 class="text-uppercase text-muted" style="letter-spacing: 0.1em;">Flags</h6>
+                                <ul class="mb-0">
+                                    {% for flag in analysis.visual_metrics.anomaly_flags %}
+                                        <li>{{ flag }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card paper-card mb-4 result-card">
+                        <div class="card-header">
+                            <h5>Reverse Image Matches</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis.reverse_matches %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-borderless text-white mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Movie</th>
+                                                <th>Similarity</th>
+                                                <th>Distance</th>
+                                                <th>Preview</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for match in analysis.reverse_matches %}
+                                                <tr>
+                                                    <td>{{ match.movie_title }}</td>
+                                                    <td>{{ match.similarity }}%</td>
+                                                    <td>{{ match.distance }}</td>
+                                                    <td>
+                                                        {% if match.movie_image_url %}
+                                                            <img src="{{ match.movie_image_url }}" class="img-fluid rounded" style="max-height:70px;" alt="Poster">
+                                                        {% else %}
+                                                            —
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No local poster assets were available to compare.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card paper-card mb-4 result-card">
+                        <div class="card-header">
+                            <h5>Remote Reverse Image Search</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if analysis.remote_search.available %}
+                                {% if analysis.remote_search.results %}
+                                    <div class="list-group">
+                                        {% for result in analysis.remote_search.results %}
+                                            <a href="{{ result.content_url }}" target="_blank" class="list-group-item list-group-item-action rounded mb-2">
+                                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                                    <div>
+                                                        <strong>{% if result.name %}{{ result.name }}{% else %}{{ result.host }}{% endif %}</strong>
+                                                        <p class="mb-1 text-muted small">{{ result.content_url }}</p>
+                                                    </div>
+                                                    <span class="badge badge-pill" style="background: rgba(59, 130, 246, 0.16); color: #bfdbfe;">{{ result.host }}</span>
+                                                </div>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <p class="text-muted">{{ analysis.remote_search.message }}</p>
+                                {% endif %}
+                            {% else %}
+                                <div class="alert alert-warning mb-0">
+                                    <p class="mb-1">{{ analysis.remote_search.message }}</p>
+                                    <p class="small text-muted">Enable remote reverse-image search by setting <code>BING_VISUAL_SEARCH_KEY</code> in your environment.</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>

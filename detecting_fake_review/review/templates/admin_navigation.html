@@ -1,0 +1,49 @@
+{% load static %}
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<header class="header-bar">
+    <div class="container">
+        <div class="row align-items-center py-4">
+            <div class="col-md-3 text-center text-md-left mb-3 mb-md-0">
+                <img src="{% static 'images/sholay.jpg' %}" class="img-fluid rounded shadow-sm header-logo" alt="Admin Logo">
+            </div>
+            <div class="col-md-6 text-white">
+                <span class="header-badge"><i class="fa fa-cogs"></i> Admin Control Center</span>
+                <h1 class="hero-title mb-2">Fake Review Detection</h1>
+                <p class="hero-subtitle mb-0">Admin dashboard designed with clarity and ease of use.</p>
+            </div>
+            <div class="col-md-3 text-center text-md-right social-links">
+                <a href="https://twitter.com/" target="_blank"><i class="fa fa-twitter"></i></a>
+                <a href="https://in.linkedin.com/" target="_blank"><i class="fa fa-linkedin"></i></a>
+                <a href="https://www.instagram.com/" target="_blank"><i class="fa fa-instagram"></i></a>
+            </div>
+        </div>
+    </div>
+</header>
+<nav class="navbar navbar-expand-md navbar-dark navbar-glow">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'admin_home' %}">Welcome {{request.user}}</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#adminMenu" aria-controls="adminMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminMenu">
+            <ul class="navbar-nav ml-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="{% url 'admin_home' %}"><i class="fa fa-home mr-2"></i>Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'view_user' %}"><i class="fa fa-users mr-2"></i>Users</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'view_movie_admin' %}"><i class="fa fa-film mr-2"></i>Movies</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'add_movie' %}"><i class="fa fa-plus-square mr-2"></i>Add Movie</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'analytics_dashboard' %}"><i class="fa fa-chart-bar mr-2"></i>Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'view_feedback' %}"><i class="fa fa-file-alt mr-2"></i>Reports</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'ensemble_anomaly_detection' %}"><i class="fa fa-shield-alt mr-2"></i>Spam Detection</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}"><i class="fa fa-sign-out mr-2"></i>Logout</a></li>
+            </ul>
+            <div class="nav-cta d-none d-md-flex">
+                <a href="{% url 'add_movie' %}" class="btn btn-theme btn-sm">Add New</a>
+            </div>
+        </div>
+    </div>
+</nav>

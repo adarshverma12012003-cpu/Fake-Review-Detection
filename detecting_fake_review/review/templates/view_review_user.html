@@ -1,0 +1,81 @@
+﻿{% load static %}
+{% block body %}
+{% include 'user_navigation.html' %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card card-hero">
+                <img src="{{ data.poster_url }}" class="card-img-top" alt="{{ data.movi_name }}" onerror="this.src='https://via.placeholder.com/360x520?text=No+Image'">
+                <div class="card-body">
+                    <h3 class="card-title">{{ data.movi_name }}</h3>
+                    <div class="movie-meta mb-3">
+                        <span>Actor: {{ data.hero_name }}</span>
+                        <span>Actress: {{ data.heroin_name }}</span>
+                    </div>
+                    <p class="text-muted mb-1"><strong>Release Date:</strong> {{ data.rdate }}</p>
+                    <p class="text-muted"><strong>Rating:</strong>
+                        <span class="rating-stars">
+                            {% for _ in "12345" %}
+                                {% if forloop.counter <= a %}
+                                    <span>&#9733;</span>
+                                {% else %}
+                                    <span style="color:#cbd5e1;">&#9733;</span>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="section-title">
+                <h2>User Reviews</h2>
+            </div>
+            {% if data2 %}
+                {% for review in data2 %}
+                    <div class="card review-card mb-3">
+                        <div class="card-body">
+                            <h5 class="mb-2">{{ review.remail }}</h5>
+                            <p class="mb-2">{{ review.review }}</p>
+                            <div class="detection-info mb-2">
+                                <small class="text-muted">
+                                    <strong>Detection:</strong> 
+                                    <span class="{% if review.detection_label == 'Fake' %}text-danger{% else %}text-success{% endif %}">
+                                        {{ review.detection_label }}
+                                    </span>
+                                    ({{ review.detection_confidence|floatformat:1 }}% confidence)
+                                    {% if review.detection_keywords %}
+                                        <br><strong>Suspicious words:</strong> {{ review.detection_keywords|join:', ' }}
+                                    {% endif %}
+                                    {% if review.semantic_duplicates %}
+                                        <br><strong>Duplicate / Paraphrase matches:</strong>
+                                        <ul class="mb-0 pl-3">
+                                            {% for dup in review.semantic_duplicates %}
+                                                <li>{{ dup.similarity }}% similar to review by {{ dup.remail|default:'Unknown' }} — "{{ dup.review_excerpt }}"</li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">No reviews are available for this movie yet.</div>
+            {% endif %}
+            <a href="{% url 'view_movie_user' %}" class="btn btn-theme mt-3">Back to Movies</a>
+        </div>
+    </div>
+</div>
+{% if error == "no" %}
+<script>
+    alert("Review Added Successfully")
+    window.location = ('{% url 'view_movie_user' %}')
+</script>
+{% endif %}
+{% if error == "yes" %}
+<script>
+    alert("Something went wrong, please try again.")
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% include 'admin_navigation.html' %}
+
+{% load static %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="page-header card bg-gradient-primary text-white p-4 shadow-sm">
+                <h2 class="mb-1">All Users</h2>
+                <p class="mb-0 text-white-75">Manage registered users and remove any invalid accounts.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-borderless table-dark align-middle mb-0" id="example">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">S. No.</th>
+                                    <th scope="col">Full Name</th>
+                                    <th scope="col">Email ID</th>
+                                    <th scope="col">Contact</th>
+                                    <th scope="col">Gender</th>
+                                    <th scope="col">DOB</th>
+                                    <th scope="col">Address</th>
+                                    <th scope="col">Image</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for i in data %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ i.user.first_name }} {{ i.user.last_name }}</td>
+                                    <td>{{ i.user.username }}</td>
+                                    <td>{{ i.mobile }}</td>
+                                    <td>{{ i.gender }}</td>
+                                    <td>{{ i.dob }}</td>
+                                    <td>{{ i.address }}</td>
+                                    <td>
+                                        {% if i.image %}
+                                        <img src="{{ i.image.url }}" alt="User photo" class="rounded-circle" style="width: 72px; height: 72px; object-fit: cover;">
+                                        {% else %}
+                                        <span class="text-muted">No image</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'delete_user' i.user.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you Sure?')">Delete</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

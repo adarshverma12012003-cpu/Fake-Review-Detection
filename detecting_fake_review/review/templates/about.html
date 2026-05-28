@@ -1,0 +1,109 @@
+{% load static %}
+{% include 'navigation.html' %}
+
+<main class="container page-panel mt-5 mb-5">
+    <div class="page-panel__header">
+        <h1 class="page-title">About CineGuard</h1>
+        <p class="page-description">CineGuard helps movie platforms, reviewers, and moderators identify fake reviews quickly, so audiences see only authentic feedback.</p>
+    </div>
+
+    <section class="row text-light mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="p-4 about-card-soft text-light h-100">
+                <h5 class="text-white">Why we built it</h5>
+                <p class="text-light mb-0">Fake reviews damage trust and distort ratings. CineGuard protects communities by detecting manipulative and duplicated content.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="p-4 about-card-soft text-light h-100">
+                <h5 class="text-white">What it does</h5>
+                <p class="text-light mb-0">It combines text analysis, semantic similarity, and machine learning to flag suspicious reviews and explain each decision.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="p-4 about-card-soft text-light h-100">
+                <h5 class="text-white">Who benefits</h5>
+                <p class="text-light mb-0">Admins, moderators, and users gain clearer review quality and stronger protection from review spam.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="mb-5">
+        <h2 class="page-title mb-3">Main Features</h2>
+        <div class="row gy-3">
+            <div class="col-md-6">
+                <div class="p-4 about-card-soft text-light h-100">
+                    <h5><i class="fa fa-search text-info mr-2"></i> Fake Review Detection</h5>
+                    <p class="text-light">Analyzes review text for suspicious wording, sentiment, and statistical patterns to identify likely fake content.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 about-card-soft text-light h-100">
+                    <h5><i class="fa fa-clone text-info mr-2"></i> Duplicate Review Search</h5>
+                    <p class="text-light">Finds reviews with similar meaning so repeated or copied content can be detected and reviewed.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 about-card-soft text-light h-100">
+                    <h5><i class="fa fa-comments text-info mr-2"></i> Feedback Reporting</h5>
+                    <p class="text-light">Users and admins can flag accuracy, feeding back into model improvement and review quality tracking.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-4 about-card-soft text-light h-100">
+                    <h5><i class="fa fa-cogs text-info mr-2"></i> Admin Tools</h5>
+                    <p class="text-light">Provides access to reports, detection history, review management, and model status information.</p>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="p-4 about-card-soft text-light h-100">
+                    <h5><i class="fa fa-lightbulb-o text-info mr-2"></i> Explainability</h5>
+                    <p class="text-light mb-0">Highlights key signals that influenced the fake/genuine decision for each review.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="mb-5">
+        <h2 class="page-title mb-3">How It Works</h2>
+        <div class="row gy-3">
+            <div class="col-12">
+                <div class="p-4 about-card-soft text-light">
+                    <ol class="mb-0" style="padding-left: 1.25rem;">
+                        <li class="mb-2"><strong>Review input:</strong> users submit review text, and the system starts analysis immediately.</li>
+                        <li class="mb-2"><strong>Feature extraction:</strong> review text is converted into linguistic, statistical, and embedding-based signals.</li>
+                        <li class="mb-2"><strong>Model scoring:</strong> machine learning estimates whether the review is genuine or suspicious.</li>
+                        <li class="mb-2"><strong>Duplicate detection:</strong> semantic matching compares reviews to spot repeated and copied content.</li>
+                        <li class="mb-2"><strong>Results display:</strong> the page shows detection outcomes, confidence indicators, and explanation cues.</li>
+                        <li><strong>Feedback loop:</strong> user input refines future detection accuracy over time.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="mb-0">
+        <h2 class="page-title mb-3">Our Team</h2>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="rounded overflow-hidden shadow-sm" style="border:1px solid rgba(56, 189, 248, 0.12)">
+                    <img src="/media/head.jpg" alt="Shubhi Pandey" class="img-fluid w-100">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="p-4 about-card text-light h-100">
+                    <h5 class="text-white mb-3">Shubhi Pandey — Full Stack Developer</h5>
+                    <p class="text-light mb-2"><strong>Education:</strong> B.Tech in Computer Science and Engineering from FoET, University of Lucknow (GPA 8.4).</p>
+                    <p class="text-light mb-2"><strong>Experience:</strong> Java Developer Intern at Analyze Infotech and Summer Intern at Kaushal Technologies. Built a CNN-based brain tumor classification project.</p>
+                    <p class="text-light mb-2"><strong>Projects:</strong> Full-stack e-commerce platform Notyra.com using React/Node.js/MongoDB, and Lucknow Dabbawala online tiffin delivery system.</p>
+                    <p class="text-light mb-2"><strong>Achievements:</strong> National rank 3 at Technex'24 Eureka, debate runner-up, state-level Spell Bee participant, and student leadership roles in E-Cell and conference coordination.</p>
+                    <p class="text-light mb-2"><strong>Contact:</strong> shubhipandey993@gmail.com | +91 89240 32889</p>
+                    <p class="text-light mb-2"><strong>Links:</strong> LinkedIn: shubhipandeyofficial | GitHub: Dcoderath</p>
+                    <p class="text-light mb-0"><strong>Skills:</strong> Java, Python, JavaScript, Node.js, Express.js, Next.js, React.js, Redux Toolkit, MongoDB, SQL, REST APIs, JWT, Git, GitHub, Firebase, Docker.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+{% include 'footer.html' %}

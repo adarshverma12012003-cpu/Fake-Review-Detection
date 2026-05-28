@@ -1,0 +1,352 @@
+{% extends 'footer.html' %}
+
+{% block content %}
+<style>
+    .explainability-container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .form-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 5px rgba(76,175,80,0.2);
+    }
+    
+    .btn {
+        background: #4CAF50;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.3s;
+    }
+    
+    .btn:hover {
+        background: #45a049;
+    }
+    
+    .results-section {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+    
+    .prediction-card {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    
+    .prediction-fake {
+        background: #ffebee;
+        border-left: 4px solid #f44336;
+        color: #c62828;
+    }
+    
+    .prediction-genuine {
+        background: #e8f5e9;
+        border-left: 4px solid #4CAF50;
+        color: #2e7d32;
+    }
+    
+    .confidence-bar {
+        margin-top: 10px;
+        background: #e0e0e0;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .confidence-fill {
+        height: 100%;
+        background: #4CAF50;
+        transition: width 0.3s;
+    }
+    
+    .highlighted-review {
+        background: #fafafa;
+        padding: 15px;
+        border-radius: 4px;
+        border: 1px solid #e0e0e0;
+        line-height: 1.6;
+        font-size: 15px;
+        margin: 15px 0;
+        word-wrap: break-word;
+    }
+    
+    .suspicious-word {
+        background: #ffcdd2;
+        color: #c62828;
+        font-weight: bold;
+        padding: 2px 4px;
+        border-radius: 3px;
+    }
+    
+    .suspicious-words-list {
+        margin-top: 15px;
+    }
+    
+    .suspicious-words-list h4 {
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .word-item {
+        display: inline-block;
+        background: #ffcdd2;
+        color: #c62828;
+        padding: 5px 10px;
+        border-radius: 20px;
+        margin: 5px 5px 5px 0;
+        font-size: 13px;
+    }
+    
+    .error-message {
+        background: #ffebee;
+        color: #c62828;
+        padding: 12px;
+        border-radius: 4px;
+        margin-top: 15px;
+    }
+    
+    .info-box {
+        background: #e3f2fd;
+        color: #1565c0;
+        padding: 12px;
+        border-left: 4px solid #1976d2;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+    
+    h2 {
+        color: #333;
+        margin-bottom: 20px;
+    }
+    
+    h3 {
+        color: #555;
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="explainability-container">
+    <h2>🔍 Review Authenticity Analyzer</h2>
+    
+    <div class="info-box">
+        <strong>How it works:</strong> This tool analyzes reviews to identify patterns commonly found in fake reviews. 
+        Enter a review below to see which words or phrases are flagged as suspicious indicators.
+    </div>
+    
+    <div class="form-section">
+        <form id="explain-form" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="review_text">Enter Review Text:</label>
+                <textarea id="review_text" name="review_text" placeholder="Paste the review you want to analyze here..."></textarea>
+            </div>
+            <button type="submit" class="btn">Analyze Review</button>
+            <span id="explain-spinner" style="display:none;margin-left:12px;color:#1565c0;">Analyzing…</span>
+        </form>
+    </div>
+    
+    {% if result.error %}
+        <div class="results-section">
+            <div class="error-message">
+                <strong>⚠️ Error:</strong> {{ result.error }}
+            </div>
+        </div>
+    {% elif result.prediction is not None %}
+        <div class="results-section">
+            <h3>Analysis Results</h3>
+            
+            {% if result.prediction == 1 %}
+                <div class="prediction-card prediction-fake">
+                    <span>🚨 LIKELY FAKE REVIEW</span>
+                </div>
+            {% else %}
+                <div class="prediction-card prediction-genuine">
+                    <span>✓ LIKELY GENUINE REVIEW</span>
+                </div>
+            {% endif %}
+            
+            <div style="margin-top: 15px;">
+                <strong>Confidence Score: {{ result.confidence|floatformat:2 }}%</strong>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: {{ result.confidence }}%"></div>
+                </div>
+            </div>
+            
+            <h3>Highlighted Review:</h3>
+            <div class="highlighted-review">
+                {{ result.highlighted_review|safe }}
+            </div>
+            
+            {% if result.suspicious_words %}
+                <div class="suspicious-words-list">
+                    <h4>🔴 Suspicious Words Detected:</h4>
+                    <div style="margin-bottom:12px;">
+                        <canvas id="explain-chart" height="120"></canvas>
+                    </div>
+                    <div id="word-items">
+                    {% for word, score in result.suspicious_words %}
+                        <span class="word-item" data-word="{{ word|escapejs }}" data-score="{{ score }}">{{ word }} ({{ score|floatformat:2 }})</span>
+                    {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function(){
+        let currentChart = null;
+
+        function buildChart(labels, scores){
+            const canvas = document.getElementById('explain-chart');
+            if(!canvas) return null;
+            const ctx = canvas.getContext('2d');
+            if(currentChart){ try{ currentChart.destroy(); }catch(e){} }
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: labels, datasets: [{ label: 'Feature importance (LIME score)', data: scores, backgroundColor: 'rgba(244,67,54,0.7)' }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+            });
+            return currentChart;
+        }
+
+        function renderSuspiciousWords(container, words){
+            if(!container) return;
+            const html = (function(){
+                let out = '<div style="margin-bottom:12px;"><canvas id="explain-chart" height="120"></canvas></div><div id="word-items">';
+                words.forEach(function(w){ out += `<span class="word-item" data-word="${w.word}" data-score="${w.score}">${w.word} (${parseFloat(w.score).toFixed(2)})</span>`; });
+                out += '</div>';
+                return out;
+            })();
+            container.innerHTML = html;
+            const labels = words.map(w=>w.word);
+            const scores = words.map(w=>parseFloat(w.score));
+            buildChart(labels, scores);
+        }
+
+        function renderResult(result){
+            const resultsSection = document.querySelector('.results-section');
+            if(!resultsSection){
+                // create results section after form
+                const parent = document.querySelector('.form-section').parentNode;
+                const div = document.createElement('div'); div.className = 'results-section'; parent.appendChild(div);
+            }
+
+            const rs = document.querySelector('.results-section');
+            if(result.error){
+                rs.innerHTML = `<div class="error-message"><strong>⚠️ Error:</strong> ${result.error}</div>`;
+                return;
+            }
+
+            const predCard = result.prediction == 1 ? '<div class="prediction-card prediction-fake"><span>🚨 LIKELY FAKE REVIEW</span></div>' : '<div class="prediction-card prediction-genuine"><span>✓ LIKELY GENUINE REVIEW</span></div>';
+            const confidence = parseFloat(result.confidence) || 0.0;
+            const confidenceHtml = `<div style="margin-top:15px;"><strong>Confidence Score: ${confidence.toFixed(2)}%</strong><div class="confidence-bar"><div class="confidence-fill" style="width: ${confidence}%"></div></div></div>`;
+            const highlightedHtml = `<h3>Highlighted Review:</h3><div class="highlighted-review">${result.highlighted_review}</div>`;
+
+            let wordsContainerHtml = '';
+            if(result.suspicious_words && result.suspicious_words.length){
+                wordsContainerHtml = '<div class="suspicious-words-list"><h4>🔴 Suspicious Words Detected:</h4><div id="words-placeholder"></div></div>';
+            }
+
+            rs.innerHTML = `<h3>Analysis Results</h3>${predCard}${confidenceHtml}${highlightedHtml}${wordsContainerHtml}`;
+
+            if(result.suspicious_words && result.suspicious_words.length){
+                const container = document.getElementById('words-placeholder');
+                renderSuspiciousWords(container, result.suspicious_words);
+                // add click handler
+                container.addEventListener('click', function(e){
+                    const t = e.target.closest('.word-item'); if(!t) return; const w = t.dataset.word.toLowerCase();
+                    document.querySelectorAll('.highlighted-review .suspicious-word').forEach(s=>s.style.outline='');
+                    const matches = Array.from(document.querySelectorAll('.highlighted-review .suspicious-word')).filter(s=>s.textContent.toLowerCase() === w);
+                    if(matches.length){ matches[0].style.outline='2px solid #1976d2'; matches[0].scrollIntoView({behavior:'smooth', block:'center'}); }
+                });
+            }
+        }
+
+        // AJAX form submit
+        const form = document.getElementById('explain-form');
+        if(form){
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                const spinner = document.getElementById('explain-spinner'); spinner.style.display = 'inline';
+                const text = document.getElementById('review_text').value || '';
+                const csrf = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+                fetch('{% url "explain_review_ajax" %}', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrf },
+                    body: new URLSearchParams({ 'review_text': text })
+                }).then(function(resp){
+                    spinner.style.display = 'none';
+                    if(!resp.ok) return resp.json().then(j=>{ renderResult(j); });
+                    return resp.json().then(j=>{ renderResult(j); });
+                }).catch(function(err){
+                    spinner.style.display = 'none';
+                    renderResult({ error: 'Network error: ' + String(err) });
+                });
+            });
+        }
+
+        // If there is already server-rendered suspicious words, initialize chart
+        const existingItems = document.querySelectorAll('#word-items .word-item');
+        if(existingItems && existingItems.length){
+            const labels = Array.from(existingItems).map(i=>i.dataset.word);
+            const scores = Array.from(existingItems).map(i=>parseFloat(i.dataset.score));
+            buildChart(labels, scores);
+            document.getElementById('word-items').addEventListener('click', function(e){
+                const target = e.target.closest('.word-item'); if(!target) return; const w = target.dataset.word;
+                const matches = Array.from(document.querySelectorAll('.highlighted-review .suspicious-word')).filter(function(s){ return s.textContent.toLowerCase() === w.toLowerCase(); });
+                if(matches.length){ matches[0].style.outline = '2px solid #1976d2'; matches[0].scrollIntoView({behavior:'smooth', block:'center'}); }
+            });
+        }
+    })();
+</script>
+
+{% endblock %}

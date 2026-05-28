@@ -1,0 +1,195 @@
+﻿{% load static %}
+{% block body %}
+{% include 'admin_navigation.html' %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="dashboard-card card-hero">
+                <img src="{{ data.get_poster_image }}" class="card-img-top" alt="{{ data.movi_name }}">
+                <div class="card-body">
+                    <h3 class="card-title">{{ data.movi_name }}</h3>
+                    <div class="movie-meta mb-3">
+                        <span>Actor: {{ data.hero_name }}</span>
+                        <span>Actress: {{ data.heroin_name }}</span>
+                    </div>
+                    <p class="text-muted mb-1"><strong>Release Date:</strong> {{ data.rdate }}</p>
+                    <p class="text-muted"><strong>Rating:</strong>
+                        <span class="rating-stars">
+                            {% for _ in "12345" %}
+                                {% if forloop.counter <= a %}
+                                    <span>&#9733;</span>
+                                {% else %}
+                                    <span style="color:#cbd5e1;">&#9733;</span>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="section-title">
+                <h2>Movie Reviews</h2>
+            </div>
+            {% if data2 %}
+                {% for review in data2 %}
+                    <div class="card review-card mb-3">
+                        <div class="card-body">
+                            <h5 class="mb-2">{{ review.remail }}</h5>
+                            <p class="mb-2">{{ review.review }}</p>
+                            <div class="detection-info mb-2">
+                                <small class="text-muted">
+                                    <strong>Detection:</strong> 
+                                    <span class="{% if review.detection_label == 'Fake' %}text-danger{% else %}text-success{% endif %}">
+                                        {{ review.detection_label }}
+                                    </span>
+                                    ({{ review.detection_confidence|floatformat:1 }}% confidence)
+                                    {% if review.detection_keywords %}
+                                        <br><strong>Suspicious words:</strong> {{ review.detection_keywords|join:', ' }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">No reviews are available for this movie yet.</div>
+            {% endif %}
+            <a href="{% url 'view_movie_admin' %}" class="btn btn-theme mt-3">Back to Movies</a>
+        </div>
+    </div>
+    
+    <!-- Analytics Section -->
+    {% if dates_json.0 or keyword_labels_json.0 %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="section-title">
+                <h2>Movie Analytics</h2>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h4>{{ total_reviews }}</h4>
+                                <p>Total Reviews</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h4>{{ fake_count }}</h4>
+                                <p>Fake Reviews</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h4>{{ fake_percentage }}%</h4>
+                                <p>Fake Review Percentage</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        {% if dates_json.0 %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Fake Reviews Over Time</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="fakeReviewsChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if keyword_labels_json.0 %}
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Top Fake Keywords</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="keywordsChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fake Reviews Over Time Chart
+    const fakeChartCanvas = document.getElementById('fakeReviewsChart');
+    if (fakeChartCanvas) {
+        const dates = {{ dates_json|safe }};
+        const counts = {{ counts_json|safe }};
+        
+        const ctx1 = fakeChartCanvas.getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Fake Reviews',
+                    data: counts,
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Top Keywords Chart
+    const keywordChartCanvas = document.getElementById('keywordsChart');
+    if (keywordChartCanvas) {
+        const keywordLabels = {{ keyword_labels_json|safe }};
+        const keywordCounts = {{ keyword_counts_json|safe }};
+        
+        const ctx2 = keywordChartCanvas.getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: keywordLabels,
+                datasets: [{
+                    label: 'Occurrences',
+                    data: keywordCounts,
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

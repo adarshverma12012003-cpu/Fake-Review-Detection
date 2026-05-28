@@ -1,0 +1,61 @@
+{% include 'admin_navigation.html' %}
+
+<div class="container mt-5 mx-auto" style="max-width: 920px;">
+    <div class="card bg-dark text-light border-0 shadow-sm rounded-lg">
+        <div class="card-body p-4">
+            <div class="mb-4">
+                <h2 class="h3 font-weight-bold">Add Movie</h2>
+                <p class="text-muted mb-0">Add a new movie entry with poster upload and release details.</p>
+            </div>
+            <form class="needs-validation" novalidate name="movieForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+    <div class="form-row">
+        <div class="form-group col-md-12">
+            <label>Movie Name</label>
+            <input type="text" class="form-control" name="mname" placeholder="Enter movie name" required>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label>Actor Name</label>
+            <input type="text" class="form-control" name="hname" placeholder="Enter lead actor name" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label>Actress Name</label>
+            <input type="text" class="form-control" name="hiname" placeholder="Enter lead actress name" required>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label>Release Date:</label>
+            <input type="date" class="form-control" name="rdate" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label>Movie Poster:</label>
+            <input type="file" class="form-control" name="poster" required>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary px-4 py-2">Submit</button>
+    </div>
+</form>
+</div>
+</div>
+
+{% if error == "no" %}
+<script>
+    alert("Movie Added Successfully")
+    window.location = ('{% url 'view_movie_admin' %}')
+</script>
+{% endif %}
+
+{% if error == "yes" %}
+<script>
+    alert("Something Wrong, Try Again...")
+</script>
+{% endif %}
+

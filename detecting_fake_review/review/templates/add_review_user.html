@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+	<script src="https://kit.fontawesome.com/0da782d01f.js" crossorigin="anonymous"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+  <!-- Voice Assistant Script -->
+  <script>
+    class VoiceAssistant {
+        constructor() {
+            this.recognition = null;
+            this.isListening = false;
+            this.textarea = document.getElementById('review-textarea');
+            this.voiceBtn = document.getElementById('voice-btn');
+            this.micIcon = document.getElementById('mic-icon');
+            this.statusDiv = document.getElementById('voice-status');
+            this.statusText = document.getElementById('status-text');
+            this.waveBars = document.querySelectorAll('.wave-bar');
+            this.languageSelect = document.getElementById('language-select');
+            this.helpBtn = document.getElementById('help-btn');
+
+            this.init();
+        }
+
+        init() {
+            // Check if browser supports speech recognition
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                this.recognition = new SpeechRecognition();
+                this.setupRecognition();
+                this.setupEventListeners();
+            } else {
+                this.showError('Speech recognition not supported in this browser');
+                this.voiceBtn.disabled = true;
+                this.voiceBtn.style.opacity = '0.5';
+            }
+        }
+
+        setupRecognition() {
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            this.recognition.lang = this.languageSelect.value;
+
+            this.recognition.onstart = () => {
+                this.isListening = true;
+                this.updateUI('listening');
+                this.animateWave();
+            };
+
+            this.recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                this.textarea.value += (this.textarea.value ? ' ' : '') + transcript;
+                this.updateUI('success');
+            };
+
+            this.recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                this.handleError(event.error);
+            };
+
+            this.recognition.onend = () => {
+                this.isListening = false;
+                this.stopAnimation();
+                if (this.statusDiv.style.display !== 'none') {
+                    setTimeout(() => {
+                        this.statusDiv.style.display = 'none';
+                    }, 2000);
+                }
+            };
+        }
+
+        setupEventListeners() {
+            this.voiceBtn.addEventListener('click', () => {
+                if (this.isListening) {
+                    this.stopListening();
+                } else {
+                    this.startListening();
+                }
+            });
+
+            // Update language when selection changes
+            this.languageSelect.addEventListener('change', () => {
+                if (this.recognition) {
+                    this.recognition.lang = this.languageSelect.value;
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (event) => {
+                // Ctrl + M to start/stop voice recognition
+                if (event.ctrlKey && event.key === 'm') {
+                    event.preventDefault();
+                    this.voiceBtn.click();
+                }
+                // Ctrl + L to clear textarea
+                if (event.ctrlKey && event.key === 'l') {
+                    event.preventDefault();
+                    this.textarea.value = '';
+                    this.showStatus('Textarea cleared', '#28a745');
+                }
+            });
+
+            // Add tooltip to voice button
+            this.voiceBtn.title = 'Click to start voice input (Ctrl+M to toggle, Ctrl+L to clear)';
+
+            // Help button functionality
+            this.helpBtn.addEventListener('click', () => {
+                this.showHelpInstructions();
+            });
+        }
+
+        async startListening() {
+            // Check if we have microphone permission
+            if (navigator.permissions && navigator.permissions.query) {
+                try {
+                    const permissionStatus = await navigator.permissions.query({name: 'microphone'});
+                    if (permissionStatus.state === 'denied') {
+                        this.showMicrophoneHelp();
+                        return;
+                    } else if (permissionStatus.state === 'prompt') {
+                        // Try to request permission
+                        const hasPermission = await this.requestMicrophonePermission();
+                        if (!hasPermission) return;
+                    }
+                } catch (error) {
+                    // Permissions API not supported, try to start anyway
+                }
+            }
+
+            try {
+                this.recognition.start();
+            } catch (error) {
+                console.error('Error starting recognition:', error);
+                if (error.name === 'NotAllowedError') {
+                    this.showMicrophoneHelp();
+                } else {
+                    this.showError('Could not start voice recognition');
+                }
+            }
+        }
+
+        stopListening() {
+            if (this.recognition && this.isListening) {
+                this.recognition.stop();
+            }
+        }
+
+        updateUI(state) {
+            this.statusDiv.style.display = 'block';
+
+            switch (state) {
+                case 'listening':
+                    this.statusText.textContent = 'Listening... Speak now';
+                    this.statusText.style.color = '#1f9cff';
+                    this.micIcon.className = 'fas fa-microphone-slash';
+                    this.voiceBtn.classList.add('btn-danger');
+                    this.voiceBtn.classList.remove('btn-outline-primary');
+                    break;
+                case 'success':
+                    this.statusText.textContent = 'Voice captured successfully!';
+                    this.statusText.style.color = '#28a745';
+                    this.micIcon.className = 'fas fa-check';
+                    this.voiceBtn.classList.remove('btn-danger');
+                    this.voiceBtn.classList.add('btn-success');
+                    setTimeout(() => {
+                        this.resetUI();
+                    }, 2000);
+                    break;
+                case 'error':
+                    this.statusText.style.color = '#dc3545';
+                    this.micIcon.className = 'fas fa-exclamation-triangle';
+                    this.voiceBtn.classList.remove('btn-danger', 'btn-success');
+                    this.voiceBtn.classList.add('btn-outline-danger');
+                    break;
+            }
+        }
+
+        resetUI() {
+            this.statusDiv.style.display = 'none';
+            this.micIcon.className = 'fas fa-microphone';
+            this.voiceBtn.classList.remove('btn-danger', 'btn-success', 'btn-outline-danger');
+            this.voiceBtn.classList.add('btn-outline-primary');
+        }
+
+        animateWave() {
+            this.waveBars.forEach((bar, index) => {
+                bar.style.animation = `wave 1.5s ease-in-out infinite ${index * 0.1}s`;
+            });
+        }
+
+        stopAnimation() {
+            this.waveBars.forEach(bar => {
+                bar.style.animation = 'none';
+            });
+        }
+
+        handleError(error) {
+            let message = 'Voice recognition error';
+            switch (error) {
+                case 'no-speech':
+                    message = 'No speech detected. Please try again.';
+                    break;
+                case 'audio-capture':
+                    message = 'Audio capture failed. Check microphone permissions.';
+                    break;
+                case 'not-allowed':
+                    message = 'Microphone access denied. Click "Help" button for instructions.';
+                    this.showMicrophoneHelp();
+                    break;
+                case 'network':
+                    message = 'Network error. Check your connection.';
+                    break;
+                default:
+                    message = `Error: ${error}`;
+            }
+            this.showError(message);
+        }
+
+        showHelpInstructions() {
+            const instructions = `
+🎤 Voice Assistant Help
+
+How to enable microphone access:
+
+1. Click the 🔒 lock icon in the address bar
+2. Find "Microphone" in the permissions list
+3. Change it from "Block" to "Allow"
+4. Refresh the page and try again
+
+Alternative method:
+1. Click the three dots (⋮) in the top-right corner
+2. Go to Settings > Privacy and security > Site settings
+3. Click "Microphone"
+4. Add this site to allowed sites
+
+Supported browsers: Chrome, Edge, Firefox (with flags)
+
+Keyboard shortcuts:
+• Ctrl+M: Toggle voice recognition
+• Ctrl+L: Clear text area
+
+Supported languages: English, Hindi, and 8 other Indian languages
+            `;
+
+            alert(instructions);
+        }
+
+        async requestMicrophonePermission() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                // Stop the stream immediately, we just wanted permission
+                stream.getTracks().forEach(track => track.stop());
+                this.showStatus('Microphone access granted! You can now use voice input.', '#28a745');
+                return true;
+            } catch (error) {
+                console.error('Microphone permission denied:', error);
+                this.showMicrophoneHelp();
+                return false;
+            }
+        }
+
+        showMicrophoneHelp() {
+            // Show status with help instructions and request button
+            this.statusDiv.style.display = 'block';
+            this.statusText.innerHTML = `
+                <strong>Microphone Access Required</strong><br>
+                <small style="color: #666;">
+                    Click "Allow Access" below or follow these steps:<br>
+                    1. Click the 🔒 lock icon in address bar<br>
+                    2. Allow microphone access<br>
+                    3. Click "Help" button for detailed instructions
+                </small>
+            `;
+            this.statusText.style.color = '#dc3545';
+            this.micIcon.className = 'fas fa-exclamation-triangle';
+            this.voiceBtn.classList.remove('btn-danger', 'btn-success');
+            this.voiceBtn.classList.add('btn-outline-danger');
+
+            // Add request permission button if it doesn't exist
+            if (!document.getElementById('request-permission-btn')) {
+                const requestBtn = document.createElement('button');
+                requestBtn.id = 'request-permission-btn';
+                requestBtn.className = 'btn btn-sm btn-primary ml-2';
+                requestBtn.style.fontSize = '12px';
+                requestBtn.style.padding = '2px 8px';
+                requestBtn.textContent = 'Allow Access';
+                requestBtn.onclick = () => this.requestMicrophonePermission();
+
+                // Insert after the language select
+                const langSelect = document.getElementById('language-select');
+                if (langSelect && langSelect.parentNode) {
+                    langSelect.parentNode.insertBefore(requestBtn, langSelect.nextSibling);
+                }
+            }
+        }
+
+        showStatus(message, color = '#666') {
+            this.statusDiv.style.display = 'block';
+            this.statusText.textContent = message;
+            this.statusText.style.color = color;
+            this.micIcon.className = 'fas fa-info-circle';
+            this.voiceBtn.classList.remove('btn-danger', 'btn-success');
+            this.voiceBtn.classList.add('btn-outline-primary');
+            
+            setTimeout(() => {
+                if (!this.isListening) {
+                    this.statusDiv.style.display = 'none';
+                }
+            }, 3000);
+        }
+    }
+
+    // Initialize voice assistant when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        new VoiceAssistant();
+    });
+  </script>
+
+  <!-- Wave Animation Styles -->
+  <style>
+    .wave-bar {
+        display: inline-block;
+        width: 3px;
+        height: 15px;
+        background-color: #1f9cff;
+        margin: 0 1px;
+        border-radius: 1px;
+        animation: wave 1.5s ease-in-out infinite;
+    }
+
+    @keyframes wave {
+        0%, 100% { height: 5px; opacity: 0.4; }
+        50% { height: 15px; opacity: 1; }
+    }
+
+    #voice-btn:disabled {
+        cursor: not-allowed;
+    }
+
+    #voice-btn:hover:not(:disabled) {
+        transform: scale(1.05);
+        transition: transform 0.2s;
+    }
+  </style>
+
+	<title></title>
+<style>
+	*{
+		margin: 0px;
+		padding: 0px;
+		box-sizing: border-box;
+		font-family: 'Poppins',sans-serif;
+	}
+	body{
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 100vh;
+		background:#0a2b3c;
+	}
+	.container{
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		flex-direction: column;
+		padding:30px;
+		border-radius: 10px;
+		box-shadow: -1px -1px 2px rgba(255,255,255,0.25), inset 2px 2px 2px rgba(255,255,255,0.25),8px 30px 30px rgba(0,0,0,0.4), inset -2px -2px 5px rgba(0,0,0,0.3);
+	}
+	.container h2{
+		margin-bottom: 10px;
+		font-weight: 500;
+		color:#1f9cff;
+	}
+	.container .skills{
+		display: flex;
+		justify-content: center;
+		margin: 8px auto;
+		padding-right: 20px;
+		box-shadow: -1px -1px 2px rgba(255,255,255,0.25), inset 2px 2px 2px rgba(255,255,255,0.25),8px 30px 30px rgba(0,0,0,0.4), inset -2px -2px 5px rgba(0,0,0,0.3);
+	}
+	.container .skills h3{
+		min-width: 180px;
+		text-align: right;
+		padding-right: 20px;
+		color:#fff;
+		font-size: 20px;
+		font-weight: 400;
+		letter-spacing: 2px;
+	}
+	.container .skills .rating{
+		position: relative;
+		display: flex;
+		margin: 10px 0;
+		flex-direction: row-reverse;
+	}
+	.container .skills .rating input{
+		position: relative;
+		width: 20px;
+		height: 40px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		cursor: pointer;
+		appearance:none;
+		-webkit-appearance:none;
+		overflow: hidden;
+
+	}
+		.container .skills .rating input::before{
+				content:'\f005';
+				position: absolute;
+				font-family: fontAwesome;
+				font-size: 34px;
+				position: absolute;
+				left: 2px;
+				color: #030b0f;
+				transition: 0.5s;
+		}
+		.container .skills .rating input:nth-child(2n + 1)::before{
+			right: 2px;
+			left: initial;
+		}
+		.container .skills .rating input:hover ~ input::before,
+		.container .skills .rating input:hover::before,
+		.container .skills .rating input:checked ~ input::before,
+		.container .skills .rating input:checked::before{
+			color:#1f9cff;
+		}
+
+
+
+</style>
+
+</head>
+<body>
+<form action="" method="post">
+    {% csrf_token %}
+<div class="container">
+	<h2>Movie: {{data.movi_name}}</h2>
+	<div class="skills">
+
+		<div class="rating">
+            <img src="{{data.get_poster_image}}" style="width:100%;height:200px;">
+		</div>
+	</div>
+	<div class="skills">
+		<h3 class="name" style="margin-top:20px;">Rate Movie :</h3>
+		<div class="rating">
+            <input type="radio" name="star" value="5">
+            <input type="radio" name="star" value="5">
+            <input type="radio" name="star" value="4">
+            <input type="radio" name="star" value="3">
+            <input type="radio" name="star" value="3">
+            <input type="radio" name="star" value="2">
+            <input type="radio" name="star" value="2">
+            <input type="radio" name="star" value="2">
+            <input type="radio" name="star" value="1">
+            <input type="radio" name="star" value="1">
+        </div>
+	</div>
+	<div class="skills">
+		<h3 class="name" style="margin-top:20px;">Write Review :</h3><br>
+		<div class="rating">
+            <div style="position: relative; display: inline-block; width: 100%;">
+                <textarea id="review-textarea" name="review" cols="47" rows="4" style="font-size:20px;padding:20px;color:blue; width: 100%; resize: vertical;" placeholder="Type your review or click the microphone to speak..."></textarea>
+                <button type="button" id="voice-btn" class="btn btn-outline-primary" style="position: absolute; right: 10px; top: 10px; border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Voice Input">
+                    <i class="fas fa-microphone" id="mic-icon"></i>
+                </button>
+            </div>
+            <div id="voice-status" style="margin-top: 10px; font-size: 14px; color: #666; display: none;">
+                <span id="status-text">Listening...</span>
+                <div id="wave-animation" style="display: inline-block; margin-left: 10px;">
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                </div>
+                <div style="margin-top: 5px;">
+                    <select id="language-select" style="font-size: 12px; padding: 2px 5px;">
+                        <option value="en-US">English</option>
+                        <option value="hi-IN">हिंदी (Hindi)</option>
+                        <option value="mr-IN">मराठी (Marathi)</option>
+                        <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+                        <option value="ta-IN">தமிழ் (Tamil)</option>
+                        <option value="te-IN">తెలుగు (Telugu)</option>
+                        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ml-IN">മലയാളം (Malayalam)</option>
+                        <option value="bn-IN">বাংলা (Bengali)</option>
+                        <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+                    </select>
+                    <button type="button" id="help-btn" class="btn btn-sm btn-outline-info ml-2" style="font-size: 12px; padding: 2px 8px;" title="Help with microphone setup">
+                        <i class="fas fa-question-circle"></i> Help
+                    </button>
+                </div>
+            </div>
+		</div>
+	</div>
+
+	{% if detection_result %}
+	<div style="width:100%; margin:15px 0; background:#f3fbff; padding:12px; border-radius:8px; border-left:5px solid #1f9cff;">
+		<h5 style="margin-bottom:8px; color:#0a2b3c;">Detection Result</h5>
+		<p style="margin:4px 0;"><b>Status:</b> {{ detection_result.label }}</p>
+		<p style="margin:4px 0;"><b>Confidence:</b> {{ detection_result.confidence_percent }}%</p>
+		<p style="margin:4px 0;"><b>Method:</b> {{ detection_result.method }}</p>
+		<p style="margin:4px 0;"><b>Word Basis:</b>
+			{% if detection_result.keywords %}
+				{{ detection_result.keywords|join:', ' }}
+			{% else %}
+				No strong words found
+			{% endif %}
+		</p>
+		{% if detection_result.burst_flag %}
+		<p style="margin:8px 0 0 0; color:#b30000;"><b>Suspicious Activity:</b> High-frequency review burst detected for same movie in 1 second window (recent count: {{ detection_result.burst_count }}).</p>
+		{% endif %}
+	</div>
+	{% endif %}
+
+    <div>
+        <input type="submit" class="btn btn-primary"> | <a href="{% url 'view_movie_user' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</div>
+</div>
+</form>
+</body>
+</html>
+
+
+{% if error == "no" %}
+<script>
+	alert("Review Added Successfully with detection analysis")
+</script>
+{% endif %}
+
+{% if error == "yes" %}
+<script>
+    alert("Invalid Login Details, Try Agail.....")
+</script>
+{% endif %}

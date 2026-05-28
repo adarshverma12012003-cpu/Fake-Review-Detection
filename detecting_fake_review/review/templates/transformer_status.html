@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2>Transformer Pipelines Status</h2>
+    <p>Cached pipelines:</p>
+    <ul>
+        {% for k in cache_keys %}
+            <li>{{ k }}</li>
+        {% empty %}
+            <li><em>No pipelines cached</em></li>
+        {% endfor %}
+    </ul>
+
+    <form method="post" style="display:inline-block; margin-right:10px;">
+        {% csrf_token %}
+        <button name="action" value="preload" class="btn btn-primary">Preload Pipelines</button>
+    </form>
+    <div id="preload-ui" style="display:inline-block; margin-left:20px; vertical-align:middle;">
+        <div id="preload-status" style="display:none;">
+            <div style="width:300px; background:#f1f1f1; border-radius:4px; overflow:hidden; display:inline-block; vertical-align:middle;">
+                <div id="preload-bar" style="height:16px; width:0%; background:#007bff;"></div>
+            </div>
+            <span id="preload-text" style="margin-left:8px; vertical-align:middle;"></span>
+        </div>
+    </div>
+    <form method="post" style="display:inline-block; margin-left:10px;">
+        {% csrf_token %}
+        <button name="action" value="clear_health" class="btn btn-warning">Clear Health Cache</button>
+    </form>
+    <form method="post" style="display:inline-block; margin-left:10px;">
+        {% csrf_token %}
+        <button name="action" value="check_now" class="btn btn-info">Check Now</button>
+    </form>
+    <button id="check-now-ajax" class="btn btn-success" style="margin-left:10px;">Check Now (AJAX)</button>
+
+    {% if message %}
+        <div class="alert alert-info" style="margin-top:10px;">{{ message }}</div>
+    {% endif %}
+
+    {% if model_server %}
+        <hr>
+        <h4>Model Server</h4>
+        <p><strong>URL:</strong> {{ model_server }}</p>
+        <div id="health-panel">
+        {% if health and health.last_checked %}
+            <p><strong>Healthy:</strong> <span id="health-status">{{ health.status }}</span></p>
+            <p><strong>Last checked:</strong> <span id="health-last">{{ health.last_checked|date:"Y-m-d H:i:s" }}</span> (<span id="health-age">{{ health.age_seconds|floatformat:1 }}</span>s ago)</p>
+            <p><strong>TTL:</strong> <span id="health-ttl">{{ health.ttl }}</span>s</p>
+        {% else %}
+            <p><strong>Healthy:</strong> <span id="health-status">{{ health.status if health else False }}</span></p>
+            <p><em id="health-last">No recent health check performed.</em></p>
+        {% endif %}
+        </div>
+        <div id="health-spinner" style="display:none; margin-top:8px;">Checking<span class="spinner">...</span></div>
+        {% else %}
+            <p><strong>Healthy:</strong> {{ health.status if health else False }}</p>
+            <p><em>No recent health check performed.</em></p>
+        {% endif %}
+    {% endif %}
+    <form method="post" style="display:inline-block;">
+        {% csrf_token %}
+        <button name="action" value="clear" class="btn btn-danger">Clear Cache</button>
+    </form>
+
+    <hr>
+    <h4>Notes</h4>
+    <p>Preloading runs in-process and will load models in the current worker. For multi-worker deployments, run the management command on each worker or use a dedicated model server.</p>
+    <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-secondary">Back</a>
+</div>
+<script>
+// Poll preload progress
+function pollPreload(){
+    fetch(window.location.pathname + '/preload_progress')
+        .then(r=>r.json())
+        .then(function(data){
+            if(!data.ok) return;
+            var p = data.progress || {};
+            var statusEl = document.getElementById('preload-status');
+            var bar = document.getElementById('preload-bar');
+            var txt = document.getElementById('preload-text');
+            if(!statusEl || !bar || !txt) return;
+            if(p.status === 'running'){
+                statusEl.style.display = 'inline-block';
+                var total = p.total || 1;
+                var curr = p.current || 0;
+                var pct = Math.round((curr/total)*100);
+                bar.style.width = pct + '%';
+                txt.innerText = (p.current_model ? p.current_model + ' — ' : '') + curr + '/' + total;
+            } else if(p.status === 'done'){
+                bar.style.width = '100%';
+                txt.innerText = 'Done (' + (p.total||0) + ' models)';
+                setTimeout(function(){ statusEl.style.display='none'; bar.style.width='0%'; txt.innerText=''; }, 5000);
+            } else if(p.status === 'idle'){
+                statusEl.style.display='none';
+            } else if(p.status === 'error'){
+                statusEl.style.display='inline-block';
+                bar.style.width = '100%';
+                txt.innerText = 'Error: ' + (p.error||'');
+            }
+        })
+        .catch(function(){ /* ignore */ });
+}
+
+// poll every second when visible
+setInterval(pollPreload, 1000);
+
+// helper to update health UI and add color
+function updateHealthUI(h){
+    try{
+        var statusEl = document.getElementById('health-status');
+        var panel = document.getElementById('health-panel');
+        if(!statusEl || !panel) return;
+        statusEl.innerText = h.status;
+        var healthy = !!h.status;
+        panel.classList.remove('healthy','unhealthy');
+        if(healthy){ panel.classList.add('healthy'); }
+        else { panel.classList.add('unhealthy'); }
+        if(h.last_checked){
+            var d = new Date(h.last_checked * 1000);
+            document.getElementById('health-last').innerText = d.toLocaleString();
+            document.getElementById('health-age').innerText = (h.age_seconds||0).toFixed(1);
+            document.getElementById('health-ttl').innerText = h.ttl;
+        }
+    }catch(e){console.log(e)}
+}
+
+// SSE live updates
+if(window.EventSource){
+    try{
+        var es = new EventSource(window.location.pathname + '/stream');
+        es.onmessage = function(ev){
+            try{
+                var data = JSON.parse(ev.data);
+                if(data && data.health){
+                    updateHealthUI(data.health);
+                }
+            }catch(e){console.log(e)}
+        };
+        es.onerror = function(){ console.log('SSE connection error'); };
+    }catch(e){console.log('SSE not available', e)}
+}
+
+document.getElementById('check-now-ajax').addEventListener('click', function(e){
+    e.preventDefault();
+    var btn = this;
+    btn.disabled = true;
+    var orig = btn.innerText;
+    btn.innerText = 'Checking...';
+    // show spinner
+    var spinner = document.getElementById('health-spinner');
+    if(spinner) spinner.style.display = 'block';
+    fetch(window.location.pathname + '/check')
+        .then(function(resp){ return resp.json(); })
+        .then(function(data){
+            if(!data.ok){
+                updateHealthUI({status:false});
+                alert('Check failed: ' + (data.message||'unknown'));
+            } else {
+                var h = data.health || {};
+                updateHealthUI(h);
+            }
+        })
+        .catch(function(err){
+            updateHealthUI({status:false});
+            alert('Error: ' + err);
+        })
+        .finally(function(){
+            btn.disabled = false;
+            btn.innerText = orig;
+            if(spinner) spinner.style.display = 'none';
+        });
+});
+</script>
+<style>
+    #health-panel.healthy{ background: #e6ffed; border-left: 4px solid #28a745; padding:6px; }
+    #health-panel.unhealthy{ background: #ffecec; border-left: 4px solid #dc3545; padding:6px; }
+    #health-spinner .spinner{ margin-left:6px; animation: spin 1s linear infinite; display:inline-block; }
+    @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+</style>
+{% endblock %}

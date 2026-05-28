@@ -1,0 +1,129 @@
+{% load static %}
+{% include 'navigation.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title">Deep Review Analyzer</h2>
+                    <p class="text-muted">Paste a movie review and see whether the system considers it fake or real, with confidence, sentiment, and suspicious keywords.</p>
+
+                    {% if error %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="movie_select">Select Movie (Optional)</label>
+                            <select id="movie_select" name="movie_select" class="form-control">
+                                <option value="">-- Select a movie --</option>
+                                {% for movie in movies %}
+                                <option value="{{ movie.id }}">{{ movie.movi_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="review_text">Review Text</label>
+                            <textarea id="review_text" name="review_text" rows="6" class="form-control" placeholder="Enter the review text here...">{{ request.POST.review_text }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Analyze Review</button>
+                    </form>
+
+                    {% if result %}
+                        <hr>
+                        <h4>Analysis Result</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-group mb-3">
+                                    <li class="list-group-item"><strong>Prediction:</strong> {{ result.label }}</li>
+                                    <li class="list-group-item"><strong>Confidence:</strong> {{ result.confidence_percent }}%</li>
+                                    <li class="list-group-item"><strong>Model:</strong> {{ result.model_name }}</li>
+                                    <li class="list-group-item"><strong>Method:</strong> {{ result.method }}</li>
+                                    {% if result.sentiment_label %}
+                                        <li class="list-group-item"><strong>Sentiment:</strong> {{ result.sentiment_label }} ({{ result.sentiment_score|floatformat:2 }})</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-header">Suspicious Keywords</div>
+                                    <div class="card-body">
+                                        {% if result.keywords %}
+                                            <p class="mb-0">{{ result.keywords|join:', ' }}</p>
+                                        {% else %}
+                                            <p class="mb-0 text-muted">No strong suspicious words were found.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if result.pattern_labels %}
+                                <div class="card bg-warning mb-3">
+                                    <div class="card-header">Pattern Detection</div>
+                                    <div class="card-body">
+                                        <p class="mb-0">{{ result.pattern_labels|join:', ' }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card bg-white border-info mb-3">
+                            <div class="card-header">Entered Review</div>
+                            <div class="card-body">
+                                <p class="mb-0">{{ request.POST.review_text }}</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <p>Was this prediction accurate?</p>
+                            <button id="feedback-correct" class="btn btn-success mr-2">Correct</button>
+                            <button id="feedback-incorrect" class="btn btn-danger">Incorrect</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('feedback-correct').addEventListener('click', function() {
+        submitFeedback(true);
+    });
+    document.getElementById('feedback-incorrect').addEventListener('click', function() {
+        submitFeedback(false);
+    });
+
+    function submitFeedback(isCorrect) {
+        const reviewText = document.getElementById('review_text').value;
+        if (!reviewText.trim()) {
+            alert('No review text to provide feedback on.');
+            return;
+        }
+
+        fetch('/record_detection_feedback/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                review_text: reviewText,
+                is_correct: isCorrect
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Failed to submit feedback.');
+        });
+    }
+});
+</script>
+
+{% include 'footer.html' %}

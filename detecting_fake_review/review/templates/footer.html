@@ -1,0 +1,39 @@
+{% load static %}
+<a name="top"></a>
+<footer class="footer-panel">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-brand">CineGuard</div>
+                <p>Protect movie communities from fraudulent reviews with fast, trustworthy analysis and clear insights.</p>
+                <div class="social-links mt-3">
+                    <a href="https://twitter.com/" target="_blank"><i class="fa fa-twitter"></i></a>
+                    <a href="https://in.linkedin.com/" target="_blank"><i class="fa fa-linkedin"></i></a>
+                    <a href="https://www.instagram.com/" target="_blank"><i class="fa fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/" target="_blank"><i class="fa fa-facebook"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>Quick Links</h5>
+                <ul class="footer-links">
+                    <li><a href="{% url 'index' %}">Home</a></li>
+                    <li><a href="{% url 'view_movie_user' %}">Movies</a></li>
+                    <li><a href="{% url 'feedback' %}">Feedback</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Contact Information</h5>
+                <p><i class="fa fa-map-marker mr-2 text-warning"></i> CineGuard Labs, Mumbai</p>
+                <p><i class="fa fa-envelope mr-2 text-warning"></i> support@cineguard.ai</p>
+                <p><i class="fa fa-phone mr-2 text-warning"></i> +91 98765 43210</p>
+            </div>
+            <div class="footer-col">
+                <h5>About</h5>
+                <p>CineGuard ensures every review on your movie platform is verified and trustworthy, helping users make better watching choices.</p>
+            </div>
+        </div>
+        <small class="text-center d-block mt-4">&copy; 2026 CineGuard. All rights reserved.</small>
+    </div>
+</footer>
+

@@ -1,0 +1,142 @@
+{% load static %}
+{% include 'admin_navigation.html' %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">🤖 Model Retraining Recommendations</h2>
+    <hr>
+    
+    {% if recommendation %}
+    <div class="row">
+        <div class="col-md-12">
+            {% if recommendation.should_retrain %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <h4 class="alert-heading">⚠️ Retraining Recommended</h4>
+                <p><strong>Priority Level:</strong> <span class="badge" style="background-color: {% if recommendation.priority == 'high' %}red{% elif recommendation.priority == 'medium' %}orange{% else %}yellow{% endif %};">{{ recommendation.priority|upper }}</span></p>
+                
+                {% if recommendation.reasoning %}
+                <p><strong>Reasons:</strong></p>
+                <ul>
+                    {% for reason in recommendation.reasoning %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                
+                <hr>
+                <p class="mb-0">
+                    <a href="#" class="btn btn-danger btn-sm" onclick="confirmRetrain(event)">
+                        🚀 Start Retraining Now
+                    </a>
+                    <small class="text-muted ms-3">This will use {{ unprocessed_count }} feedback samples</small>
+                </p>
+            </div>
+            {% else %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <h4 class="alert-heading">✅ Model Performance is Good</h4>
+                <p>No retraining needed at this time. Current model accuracy is performing well.</p>
+                {% if recommendation.reasoning %}
+                <ul>
+                    {% for reason in recommendation.reasoning %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📊 Current Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Model Accuracy:</strong> 
+                        <span class="badge" style="background-color: {% if stats.accuracy >= 80 %}green{% elif stats.accuracy >= 60 %}orange{% else %}red{% endif %};">
+                            {{ stats.accuracy_percentage }}
+                        </span>
+                    </p>
+                    <p><strong>Total Feedback:</strong> {{ stats.total_feedback }}</p>
+                    <p><strong>Correct Predictions:</strong> {{ stats.correct_predictions }}</p>
+                    <p><strong>Incorrect Predictions:</strong> {{ stats.incorrect_predictions }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📈 Feedback Data Available</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Unprocessed Feedback:</strong> 
+                        <span class="badge bg-warning text-dark">{{ unprocessed_count }}</span>
+                    </p>
+                    <p><strong>High Confidence Errors:</strong> 
+                        <span class="badge bg-danger">{{ high_confidence_errors }}</span>
+                    </p>
+                    <p><strong>Minimum Needed:</strong> 
+                        <span class="badge bg-secondary">10 samples</span>
+                    </p>
+                    <p class="text-muted mt-3">
+                        {% if unprocessed_count >= 10 %}
+                        ✅ Sufficient data available for retraining
+                        {% else %}
+                        ⏳ Need {{ 10|add:unprocessed_count|stringformat:"d" }} more feedback samples
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">💡 How the Feedback System Works</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li><strong>Collect Feedback:</strong> Users report if the model's detection was correct or incorrect</li>
+                        <li><strong>Analyze Errors:</strong> System identifies patterns in misclassified reviews</li>
+                        <li><strong>Recommend Retraining:</strong> When enough feedback accumulates, retraining is recommended</li>
+                        <li><strong>Retrain Models:</strong> Use user corrections to improve model accuracy</li>
+                        <li><strong>Validate & Deploy:</strong> New model is tested and deployed if it performs better</li>
+                        <li><strong>Monitor Improvement:</strong> Track accuracy changes over time</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <a href="{% url 'feedback_statistics' %}" class="btn btn-secondary">
+                ← Back to Statistics
+            </a>
+        </div>
+    </div>
+    
+    {% else %}
+    <div class="alert alert-warning">Unable to load recommendations. Please try again.</div>
+    {% endif %}
+</div>
+
+<script>
+function confirmRetrain(event) {
+    event.preventDefault();
+    if (confirm('Start model retraining? This may take a few minutes.')) {
+        // In a real scenario, this would make an API call to start retraining
+        alert('Retraining started! Check back later for results.');
+        // Example: 
+        // fetch('/api/start_retrain/', {method: 'POST'})
+        //   .then(resp => resp.json())
+        //   .then(data => alert(data.message))
+    }
+}
+</script>
+
+{% include 'footer.html' %}

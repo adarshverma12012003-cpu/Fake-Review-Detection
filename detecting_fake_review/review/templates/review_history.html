@@ -1,0 +1,48 @@
+{% load static %}
+{% include 'user_navigation.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title">Your Review History</h2>
+                    <p class="text-muted">Table of past reviews you have analyzed.</p>
+
+                    {% if checked_reviews %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Result</th>
+                                        <th>Confidence</th>
+                                        <th>Review Text</th>
+                                        <th>Keywords</th>
+                                        <th>Patterns</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for cr in checked_reviews %}
+                                    <tr>
+                                        <td>{{ cr.result }}</td>
+                                        <td>{{ cr.confidence|floatformat:2 }}%</td>
+                                        <td>{{ cr.review_text|truncatechars:100 }}</td>
+                                        <td>{{ cr.keywords|default:"None" }}</td>
+                                        <td>{{ cr.pattern_labels|default:"None" }}</td>
+                                        <td>{{ cr.created_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No reviews analyzed yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'footer.html' %}

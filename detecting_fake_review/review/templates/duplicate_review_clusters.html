@@ -1,0 +1,256 @@
+{% load static %}
+{% block body %}
+{% include 'admin_navigation.html' %}
+<link rel="stylesheet" href="{% static 'review/css/duplicate_clusters.css' %}">
+<div class="duplicate-clusters-page">
+    <div class="container py-4">
+        <section class="page-panel">
+            <div class="page-panel__header d-flex flex-column flex-md-row justify-content-between align-items-start mb-4">
+                <div>
+                    <span class="section-badge">Duplicate Detection</span>
+                    <h2 class="page-title mb-1">Duplicate / Paraphrase Review Clusters</h2>
+                    <p class="page-description mb-0">Near-identical reviews detected by semantic embeddings.</p>
+                </div>
+                <div class="d-flex align-items-center">
+                    {% if clusters %}
+                        <a href="?movie={{ selected_movie }}&export=csv" class="btn btn-outline-secondary btn-pill">Export CSV</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-sm-12 col-md-4 mb-3 mb-md-0">
+                    <div class="card h-100 shadow-sm metric-card">
+                        <div class="card-body">
+                            <h6 class="text-muted">Duplicate Reviews</h6>
+                            <div class="d-flex align-items-end">
+                                <h3 class="mb-0 mr-2">{{ total_duplicate_reviews }}</h3>
+                                <small class="text-muted">flagged</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-4 mb-3 mb-md-0">
+                    <div class="card h-100 shadow-sm metric-card">
+                        <div class="card-body">
+                            <h6 class="text-muted">Movie Clusters</h6>
+                            <h3 class="mb-0">{{ clusters|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-4">
+                    <div class="card h-100 shadow-sm metric-card">
+                        <div class="card-body">
+                            <h6 class="text-muted">Avg Similarity</h6>
+                            <h3 class="mb-0">{{ overall_average_similarity }}%</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <section class="page-panel chart-panel mb-4">
+        <div class="chart-panel-header d-flex flex-column flex-lg-row align-items-start align-items-lg-center justify-content-between mb-4">
+            <div>
+                <h6 class="chart-panel-title mb-2">Duplicate Clusters by Movie</h6>
+                <p class="chart-panel-meta mb-0">Review clusters sorted by duplicate count and similarity.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center chart-panel-badges">
+                <span class="badge badge-pill badge-secondary">Movies {{ movies_list|length }}</span>
+                <span class="badge badge-pill badge-secondary">Clusters {{ clusters|length }}</span>
+            </div>
+        </div>
+        <div class="row align-items-start">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="chart-frame p-3 rounded">
+                    <canvas id="duplicateClusterChart" height="220"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="cluster-actions d-flex flex-column">
+                    <input id="clusterSearch" class="form-control mb-3" placeholder="Search movies or review text...">
+                    <div class="d-flex flex-column cluster-actions-stack mb-3">
+                        <div class="threshold-control">
+                            <div class="threshold-label mb-2">Min similarity</div>
+                            <div class="d-flex align-items-center justify-content-between threshold-row">
+                                <span id="thresholdVal" class="threshold-value">80</span>
+                                <input id="thresholdSlider" type="range" min="60" max="100" step="1" value="80">
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap justify-content-between action-buttons">
+                            <button id="collapseAll" class="btn btn-sm btn-outline-primary btn-pill flex-fill mr-2">Collapse All</button>
+                            <button id="expandAll" class="btn btn-sm btn-outline-secondary btn-pill flex-fill">Expand All</button>
+                        </div>
+                    </div>
+                    <form method="get" class="d-flex flex-column">
+                        <select class="form-control mb-3" id="movieSelect" name="movie">
+                            <option value="all">All movies</option>
+                            {% for movie in movies_list %}
+                                <option value="{{ movie.id }}" {% if movie.id == selected_movie %}selected{% endif %}>{{ movie.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if clusters %}
+        <div id="clustersContainer">
+        {% for cluster in clusters %}
+            <div class="card mb-3 cluster-card" data-cluster-title="{{ cluster.movie.movi_name|default:cluster.movie.name|lower }}" data-avg-sim="{{ cluster.avg_similarity }}">
+                <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center py-3 cluster-card-header">
+                    <div>
+                        <strong class="cluster-title">{{ cluster.movie.movi_name|default:cluster.movie.name }}</strong>
+                        <div class="text-muted small cluster-subtitle">Movie ID: {{ cluster.movie.id }} · Duplicate reviews: {{ cluster.duplicate_count }}</div>
+                        <div class="cluster-stats mt-2">
+                            <span class="cluster-stat-pill">Avg similarity {{ cluster.avg_similarity }}%</span>
+                            <span class="cluster-stat-pill">Reviews {{ cluster.duplicate_count }}</span>
+                            <span class="cluster-stat-pill">Movie ID {{ cluster.movie.id }}</span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center cluster-card-actions">
+                        <button class="btn btn-sm btn-outline-secondary btn-pill ml-2 toggle-cluster-btn" data-toggle="collapse" data-target="#clusterBody{{ forloop.counter }}" aria-expanded="true">Collapse</button>
+                    </div>
+                </div>
+                <div id="clusterBody{{ forloop.counter }}" class="collapse show">
+                    <div class="card-body">
+                        {% for review in cluster.duplicate_reviews %}
+                            <div class="review-block border rounded p-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong class="review-author">{{ review.remail|default:review.rname|default:'Unknown' }}</strong>
+                                        <small class="text-muted ml-2">· Review ID {{ review.id }}</small>
+                                    </div>
+                                    <div class="text-right">
+                                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-text="{{ review.review|escapejs }}">Copy</button>
+                                    </div>
+                                </div>
+                                <p class="review-text mt-2" data-full-text="{{ review.review|escapejs }}">{{ review.review|truncatechars:320 }}</p>
+                                <div class="matched-list mt-2">
+                                    <strong class="small">Matched reviews:</strong>
+                                    <ul class="list-unstyled mb-0 mt-1">
+                                        {% for dup in review.semantic_duplicates %}
+                                            {% with sim=dup.similarity %}
+                                            <li class="mb-1 d-flex align-items-start">
+                                                <span class="badge mr-2 {% if sim|floatformat:1 >= 90 %}bg-danger{% elif sim|floatformat:1 >= 80 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ sim }}%</span>
+                                                <div>
+                                                    <div class="small text-muted">ID {{ dup.review_id }} • by {{ dup.remail|default:'Unknown' }}</div>
+                                                    <div class="matched-excerpt">{{ dup.review_excerpt }}</div>
+                                                </div>
+                                            </li>
+                                            {% endwith %}
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No duplicate/paraphrase review clusters were detected for the selected movie.</div>
+    {% endif %}
+    </div>
+</div>
+
+{{ cluster_summary_labels|json_script:'clusterLabels' }}
+{{ cluster_summary_counts|json_script:'clusterCounts' }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Chart
+    const labels = JSON.parse(document.getElementById('clusterLabels').textContent || '[]');
+    const counts = JSON.parse(document.getElementById('clusterCounts').textContent || '[]');
+    const ctx = document.getElementById('duplicateClusterChart')?.getContext('2d');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: { labels: labels, datasets: [{ label: 'Duplicate Reviews', data: counts, backgroundColor: 'rgba(54,162,235,0.7)' }] },
+            options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} }
+        });
+    }
+
+    // Search/filter clusters
+    const search = document.getElementById('clusterSearch');
+    if (search) {
+        search.addEventListener('input', function (e) {
+            const q = e.target.value.trim().toLowerCase();
+            document.querySelectorAll('.cluster-card').forEach(card => {
+                const title = card.dataset.clusterTitle || '';
+                const text = card.innerText.toLowerCase();
+                const match = (q === '' || title.includes(q) || text.includes(q));
+                card.style.display = match ? '' : 'none';
+                // mark matched review blocks
+                card.querySelectorAll('.review-block').forEach(rb => {
+                    const rbText = rb.innerText.toLowerCase();
+                    rb.classList.toggle('matched', q !== '' && rbText.includes(q));
+                });
+            });
+        });
+    }
+
+    // Threshold slider filtering
+    const slider = document.getElementById('thresholdSlider');
+    const thresholdVal = document.getElementById('thresholdVal');
+    if (slider && thresholdVal) {
+        const applyThreshold = (val) => {
+            document.querySelectorAll('.cluster-card').forEach(card => {
+                const avg = parseFloat(card.dataset.avgSim || '0');
+                card.style.display = (avg >= val) ? '' : 'none';
+            });
+            thresholdVal.innerText = val;
+        };
+        slider.addEventListener('input', (e) => applyThreshold(parseInt(e.target.value)));
+        // initialize
+        applyThreshold(parseInt(slider.value));
+    }
+
+    // Collapse/expand controls
+    const toggleButtons = document.querySelectorAll('.toggle-cluster-btn');
+    toggleButtons.forEach(btn => {
+        const target = document.querySelector(btn.dataset.target);
+        if (!target) return;
+        const updateLabel = () => {
+            btn.innerText = target.classList.contains('show') ? 'Collapse' : 'Expand';
+        };
+        btn.addEventListener('click', function () {
+            setTimeout(updateLabel, 220);
+        });
+        updateLabel();
+    });
+
+    document.getElementById('collapseAll')?.addEventListener('click', function () {
+        document.querySelectorAll('.collapse.show').forEach(el => el.classList.remove('show'));
+        toggleButtons.forEach(btn => btn.innerText = 'Expand');
+    });
+    document.getElementById('expandAll')?.addEventListener('click', function () {
+        document.querySelectorAll('.collapse').forEach(el => el.classList.add('show'));
+        toggleButtons.forEach(btn => btn.innerText = 'Collapse');
+    });
+
+    // Show more / copy
+    document.querySelectorAll('.copy-btn').forEach(btn => btn.addEventListener('click', function () {
+        const text = this.dataset.text || '';
+        navigator.clipboard?.writeText(text).then(() => {
+            this.innerText = 'Copied';
+            setTimeout(() => this.innerText = 'Copy', 1400);
+        });
+    }));
+
+    document.querySelectorAll('.review-text').forEach(p => {
+        const full = p.dataset.fullText || '';
+        if (full.length > 340) {
+            const more = document.createElement('a'); more.href = '#'; more.className='ml-2 small'; more.innerText=' Show more';
+            more.addEventListener('click', function (ev) { ev.preventDefault(); p.innerText = full; this.remove(); });
+            p.appendChild(more);
+        }
+    });
+});
+</script>
+
+{% endblock %}

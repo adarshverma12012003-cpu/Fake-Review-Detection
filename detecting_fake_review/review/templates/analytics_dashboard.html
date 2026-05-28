@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+{% include 'admin_navigation.html' %}
+<div class="container py-5">
+    <h2 class="text-center mb-4 text-white">Analytics Dashboard</h2>
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Reviews</h5>
+                    <h3 class="text-primary">{{ total_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Fake Reviews</h5>
+                    <h3 class="text-danger">{{ fake_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Real Reviews</h5>
+                    <h3 class="text-success">{{ real_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Fake Percentage</h5>
+                    <h3 class="text-warning">{{ fake_percentage }}%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Users</h5>
+                    <h3 class="text-info">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Active Users</h5>
+                    <h3 class="text-secondary">{{ active_users }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if movie_stats %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Movie-wise Fake Review Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Movie</th>
+                                <th>Total Reviews</th>
+                                <th>Fake Reviews</th>
+                                <th>Real Reviews</th>
+                                <th>Fake Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in movie_stats %}
+                            <tr>
+                                <td>{{ stat.movie }}</td>
+                                <td>{{ stat.total_reviews }}</td>
+                                <td>{{ stat.fake_reviews }}</td>
+                                <td>{{ stat.real_reviews }}</td>
+                                <td>{{ stat.fake_percentage }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Fake Reviews Over Time</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="fakeOverTimeChart" style="height: 350px;"></canvas>
+                    <div id="fakeOverTimeEmpty" class="text-center text-muted mt-4" style="display:none;">No fake review trend data available yet.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Top Fake Keywords</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="topKeywordsChart" style="height: 350px;"></canvas>
+                    <div id="topKeywordsEmpty" class="text-center text-muted mt-4" style="display:none;">No fake keyword data available yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const dates = {{ dates_json|safe }} || [];
+        const counts = {{ counts_json|safe }} || [];
+        const keywordLabels = {{ keyword_labels_json|safe }} || [];
+        const keywordCounts = {{ keyword_counts_json|safe }} || [];
+
+        const fakeOverTimeCanvas = document.getElementById('fakeOverTimeChart');
+        const fakeOverTimeEmpty = document.getElementById('fakeOverTimeEmpty');
+        if (fakeOverTimeCanvas && dates.length) {
+            new Chart(fakeOverTimeCanvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Fake Reviews',
+                        data: counts,
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.25)',
+                        tension: 0.3,
+                        fill: true,
+                        pointRadius: 6,
+                        pointBackgroundColor: 'rgba(255, 99, 132, 1)',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, labels: { color: '#000' } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#000' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        y: { beginAtZero: true, ticks: { color: '#000' }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+        } else if (fakeOverTimeEmpty) {
+            fakeOverTimeEmpty.style.display = 'block';
+            if (fakeOverTimeCanvas) fakeOverTimeCanvas.style.display = 'none';
+        }
+
+        const topKeywordsCanvas = document.getElementById('topKeywordsChart');
+        const topKeywordsEmpty = document.getElementById('topKeywordsEmpty');
+        if (topKeywordsCanvas && keywordLabels.length) {
+            new Chart(topKeywordsCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: keywordLabels,
+                    datasets: [{
+                        label: 'Occurrences',
+                        data: keywordCounts,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, labels: { color: '#000' } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#000' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        y: { beginAtZero: true, ticks: { color: '#000' }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+        } else if (topKeywordsEmpty) {
+            topKeywordsEmpty.style.display = 'block';
+            if (topKeywordsCanvas) topKeywordsCanvas.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+{% load static %}
+{% include 'user_navigation.html' %}
+
+<div class="container py-5">
+    <div class="dashboard-hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h2>Your Dashboard</h2>
+                <p class="text-muted">Track your review analysis activity and insights.</p>
+                <div class="movie-meta mt-3">
+                    <span class="badge-pill">Personal stats</span>
+                    <span class="badge-pill">Review history</span>
+                    <span class="badge-pill">Analytics</span>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="{% static 'images/sanju.jpg' %}" class="img-fluid rounded shadow-sm" alt="User dashboard illustration">
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mt-4 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Reviews Analyzed</h5>
+                    <h3 class="text-primary">{{ total_user_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Real Reviews</h5>
+                    <h3 class="text-success">{{ real_user_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Fake Reviews Detected</h5>
+                    <h3 class="text-danger">{{ fake_user_reviews }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Review Analysis Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="userReviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for review in recent_reviews %}
+                        <li class="list-group-item">{{ review.result }} - {{ review.created_at|date:"H:i" }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Browse Movies</h5>
+                <p>Explore the full movie list and submit reviews.</p>
+                <a href="{% url 'view_movie_user' %}" class="btn btn-theme">View Movies</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Analyze Reviews</h5>
+                <p>Use our advanced analyzer to check review authenticity.</p>
+                <a href="{% url 'analyze_review' %}" class="btn btn-theme">Analyze Review</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Review History</h5>
+                <p>View your past analyzed reviews.</p>
+                <a href="{% url 'review_history' %}" class="btn btn-theme">View History</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Your Profile</h5>
+                <p>Update your details and manage account settings.</p>
+                <a href="{% url 'user_profile' %}" class="btn btn-theme">View Profile</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="dashboard-card h-100 card-hero">
+                <h5>Feedback</h5>
+                <p>Share your ideas or report issues directly to admin.</p>
+                <a href="{% url 'feedback' %}" class="btn btn-theme">Send Feedback</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('userReviewChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Real Reviews', 'Fake Reviews'],
+            datasets: [{
+                label: 'Count',
+                data: [{{ real_user_reviews|add:0 }}, {{ fake_user_reviews|add:0 }}],
+                backgroundColor: ['#28a745', '#dc3545']
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+});
+</script>
